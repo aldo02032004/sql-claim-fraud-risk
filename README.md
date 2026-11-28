@@ -1,46 +1,85 @@
-# SQL for Claim Fraud and Risk
+# Medical Claim Fraud & Risk Monitoring in SQL
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aldo02032004/sql-claim-fraud-risk/blob/main/sql_claim_fraud_risk.ipynb)
+![SQLite](https://img.shields.io/badge/SQL-SQLite-003B57)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Learn SQL directly from data. The notebook builds a synthetic SQLite database of employee medical claims, teaches the basics step by step, and then uses the same SQL to flag suspicious claims.
+An employee medical claim program can leak money through duplicate claims, fake inpatient stays, inflated amounts and claims from people who already resigned. This project answers three questions with SQL only: **how much claim value looks suspicious, which fraud pattern costs the most, and is the leakage within tolerance?**
 
-Every cell has a short comment saying what the SQL does. It is self-contained: no uploads, one click on the Colab badge and **Run all**.
+It runs on a synthetic SQLite database (400 employees, 3,520 claims, 119,000 attendance rows) and doubles as a **SQL tutorial**: the notebook teaches `SELECT` through window functions on this data before applying them.
 
-## What you learn
+![Monthly leakage KRI](images/01_kri_bulanan.png)
 
-| Part | SQL topics | Used for |
+## Key findings
+
+Synthetic data, January to October 2026.
+
+- **161 of 3,520 claims (4.6%) are flagged, worth Rp389.5 million or 11.2% of total claim value.** Monthly leakage was above the 5% green limit in 8 of 10 months, red in 5, peaking near 28% in July.
+- **Value is concentrated.** Fake inpatient claims (R2) are 25 claims but Rp207.8 million, 53% of flagged value. With extreme amounts (R3) they reach 83%.
+- **Alert score is not exposure.** The *High* level contains only R6 (18 claims, Rp7.1 million); the *Medium* level holds 75 claims worth Rp335.2 million. Sorting the review queue by score alone puts small claims first.
+- **The high-frequency rule (R4) catches 29 of 54 planted claims**, because it only fires from the 6th claim in 30 days.
+
+![Flagged value per rule](images/02_eksposur_per_aturan.png)
+
+### Recommendations
+
+1. Cross-check inpatient claims against attendance **before** payment (R2, largest exposure).
+2. Manually review claims above mean + 3 standard deviations per claim type (R3).
+3. Rank the review queue by score **and** amount, not score alone.
+4. Sync resignation data (HRIS) with daily claims (R6, cheap to fix).
+5. Cap claim frequency per employee and provider; test a threshold below 6 (R4).
+
+## SQL techniques used
+
+| Area | Techniques |
+|---|---|
+| Basics | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT`, `DISTINCT`, `LIKE`, `IN`, `BETWEEN`, `NULL` |
+| Aggregation | `COUNT`, `SUM`, `AVG`, `GROUP BY`, `HAVING`, `CASE WHEN`, date and text functions |
+| Combining tables | `JOIN` (up to 4 tables), `LEFT JOIN`, subqueries, CTEs, `UNION ALL`, views |
+| Window functions | `ROW_NUMBER`, `RANK`, `LAG`, rolling `RANGE` windows |
+
+## Detection rules
+
+| Rule | What it looks for | Weight |
 |---|---|---|
-| 1. Basics | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT`, `DISTINCT`, `LIKE`, `IN`, `BETWEEN`, `NULL` | Exploring and filtering claims |
-| 2. Aggregation | `COUNT`, `SUM`, `AVG`, `GROUP BY`, `HAVING`, `CASE WHEN`, date functions | Claim profile and monthly trend |
-| 3. Joins | `JOIN`, `LEFT JOIN`, subqueries, CTEs (`WITH`) | Linking claims, employees, providers, attendance |
-| 4. Window functions | `ROW_NUMBER`, `RANK`, `LAG` | Duplicates and month-over-month growth |
-| 5. Fraud rules | Six detection rules, alert score, monthly KRI, risk register | Mini project |
-| 6. Exercises | Five questions with collapsible answers | Self-check |
+| R1 | Duplicate claim | 40 |
+| R2 | Inpatient claim while the employee was at work | 50 |
+| R3 | Amount above mean + 3 standard deviations | 30 |
+| R4 | 6 or more claims in 30 days | 25 |
+| R5 | Amount at 95-100% of the approval limit | 20 |
+| R6 | Claim after the employee resigned | 60 |
 
-## Fraud rules
+Weighted hits give an alert score (Low, Medium, High), which feeds the monthly leakage KRI and a likelihood x impact risk register.
 
-| Rule | What it looks for | SQL technique |
-|---|---|---|
-| R1 | Duplicate claim | window function |
-| R2 | Inpatient claim while the employee was at work | join claims with attendance |
-| R3 | Extreme amount (mean + 3 standard deviations) | CTE |
-| R4 | Six or more claims in 30 days | rolling window |
-| R5 | Amount just below the approval limit | join and `BETWEEN` |
-| R6 | Claim after the employee resigned | join and `IS NOT NULL` |
+![Risk matrix](images/03_matriks_risiko.png)
 
-Each rule is a SQL view. Weighted hits become a claim alert score (Low, Medium, High), which feeds a monthly leakage KRI (green, yellow, red) and a likelihood x impact risk register. Because the data is synthetic, the notebook also checks every rule against a ground-truth table (precision and recall).
+Full definitions, scoring scales and limitations are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
-## Data
+## Repository
 
-400 employees, about 1,100 covered patients, 40 providers, 3,500 claims and 119,000 attendance rows, generated by a seeded script inside the notebook (`random.seed(42)`). All names, amounts and events are fictional; anomalies are planted on purpose so the rules have something to find.
+```
+sql_claim_fraud_risk.ipynb   analysis + SQL tutorial (start here)
+sql/01_schema.sql            tables, indexes, parameter data
+sql/02_rules_views.sql       six rules, alert score, KRI and risk register as views
+scripts/build_db.py          builds claims.db with synthetic data (seed 42)
+docs/METHODOLOGY.md          data dictionary, rules, scoring, limitations
+images/                      charts used above
+```
 
-## Run locally
+## Run it
+
+**Colab:** click the badge, then **Run all**. The first cell clones this repo and builds the database.
+
+**Locally:**
 
 ```bash
 pip install -r requirements.txt jupyter
 jupyter notebook sql_claim_fraud_risk.ipynb
 ```
 
-The first cell writes `schema.sql`, `generate_data.py` and `claims.db` next to the notebook; they are git-ignored.
+Or only the database: `python scripts/build_db.py`, then open `claims.db` in any SQLite client.
+
+## Limitations
+
+The data is synthetic and the anomalies are planted, so 100% precision and recall on five of the six rules is by construction, not a forecast for real claims. Thresholds and weights are illustrative, and flags are leads for review, not proof of fraud. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
