@@ -30,7 +30,7 @@ SQLite has no `STDDEV`, so R3 uses `sqrt(E[x^2] - E[x]^2)`.
 ## Scoring
 
 - **Alert score** = sum of the weights of all rules a claim hits. **High** >= 60, **Medium** >= 30, otherwise **Low**.
-- **Leakage KRI (monthly)** = flagged claim value / total claim value. Green <= 5%, yellow <= 10%, red above (`kri_thresholds`).
+- **Leakage key risk indicator (KRI), monthly** = flagged claim value / total claim value. Green <= 5%, yellow <= 10%, red above (`kri_thresholds`).
 - **Risk register** scores each rule on a 1-5 scale. Likelihood comes from flagged claims per month (<1, <2, <4, <8, else), impact from flagged value (<20, <50, <100, <200 million IDR, else). Rating: **Tinggi** (high) >= 15, **Sedang** (medium) >= 8, otherwise **Rendah** (low).
 
 All thresholds and weights are illustrative. In a real setting they come from the company's risk appetite and are calibrated against investigation outcomes.

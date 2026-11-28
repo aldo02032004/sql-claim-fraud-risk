@@ -7,9 +7,9 @@
 
 An employee medical claim program can leak money through duplicate claims, fake inpatient stays, inflated amounts and claims from people who already resigned. This project answers three questions with SQL only: **how much claim value looks suspicious, which fraud pattern costs the most, and is the leakage within tolerance?**
 
-It runs on a synthetic SQLite database (400 employees, 3,520 claims, 119,000 attendance rows) and doubles as a **SQL tutorial**: the notebook teaches `SELECT` through window functions on this data before applying them.
+It runs on a synthetic SQLite database (400 employees, 3,520 claims, 119,000 attendance rows) and doubles as a **SQL tutorial**. The notebook follows the investigation as a funnel, from the whole raw dataset down to a short list of prioritised claims, and teaches each SQL technique at the moment the analysis needs it (`SELECT`, then aggregation, joins, window functions).
 
-![Monthly leakage KRI](images/01_kri_bulanan.png)
+![From all claims to prioritised claims](images/01_penyaringan_klaim.png)
 
 ## Key findings
 
@@ -20,7 +20,9 @@ Synthetic data, January to October 2026.
 - **Alert score is not exposure.** The *High* level contains only R6 (18 claims, Rp7.1 million); the *Medium* level holds 75 claims worth Rp335.2 million. Sorting the review queue by score alone puts small claims first.
 - **The high-frequency rule (R4) catches 29 of 54 planted claims**, because it only fires from the 6th claim in 30 days.
 
-![Flagged value per rule](images/02_eksposur_per_aturan.png)
+![Monthly leakage](images/02_kebocoran_bulanan.png)
+
+![Flagged value per rule](images/03_nilai_per_aturan.png)
 
 ### Recommendations
 
@@ -50,9 +52,9 @@ Synthetic data, January to October 2026.
 | R5 | Amount at 95-100% of the approval limit | 20 |
 | R6 | Claim after the employee resigned | 60 |
 
-Weighted hits give an alert score (Low, Medium, High), which feeds the monthly leakage KRI and a likelihood x impact risk register.
+Weighted hits give an alert score (Low, Medium, High), which feeds the monthly leakage key risk indicator (KRI) and a likelihood x impact risk register.
 
-![Risk matrix](images/03_matriks_risiko.png)
+![Risk matrix](images/04_matriks_risiko.png)
 
 Full definitions, scoring scales and limitations are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
@@ -61,11 +63,14 @@ Full definitions, scoring scales and limitations are in [docs/METHODOLOGY.md](do
 ```
 sql_claim_fraud_risk.ipynb   analysis + SQL tutorial (start here)
 sql/01_schema.sql            tables, indexes, parameter data
-sql/02_rules_views.sql       six rules, alert score, KRI and risk register as views
+sql/02_rules_views.sql       six rules, alert score, key risk indicator and risk register as views
 scripts/build_db.py          builds claims.db with synthetic data (seed 42)
 docs/METHODOLOGY.md          data dictionary, rules, scoring, limitations
 images/                      charts used above
 ```
+
+The notebook stages, in order: (1) get to know the data, (2) overall picture and data quality, (3) join the tables, (4) detect anomalies with six rules, (5) prioritise, (6) measure impact (leakage indicator, risk register), (7) conclusions.
+
 
 ## Run it
 
