@@ -37,8 +37,8 @@ Synthetic data, January to October 2026.
 | Area | Techniques |
 |---|---|
 | Basics | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT` |
-| Aggregation | `COUNT`, `SUM`, `AVG`, `GROUP BY`, `HAVING`, `CASE WHEN`, date and text functions |
-| Combining tables | `JOIN` (up to 4 tables), `LEFT JOIN`, subqueries, CTEs, `UNION ALL`, views |
+| Aggregation | `COUNT`, `SUM`, `AVG`, `GROUP BY`, `CASE WHEN`, date and text functions |
+| Combining tables | `JOIN`, `LEFT JOIN`, subqueries, CTEs, `UNION ALL`, views |
 | Window functions | `ROW_NUMBER`, `RANK`, `LAG`, rolling `RANGE` windows |
 
 ## Detection rules
@@ -61,7 +61,7 @@ Full definitions, scoring scales and limitations are in [docs/METHODOLOGY.md](do
 ## Repository
 
 ```
-sql_claim_fraud_risk.ipynb   analysis + SQL tutorial (start here)
+sql_claim_fraud_risk.ipynb   SQL basics, rules R1-R3 walked through, alert score, KRI, risk register
 sql/01_schema.sql            tables, indexes, parameter data
 sql/02_rules_views.sql       six rules, alert score, key risk indicator and risk register as views
 scripts/build_db.py          builds claims.db with synthetic data (seed 42)
@@ -69,7 +69,7 @@ docs/METHODOLOGY.md          data dictionary, rules, scoring, limitations
 images/                      charts used above
 ```
 
-The notebook stages, in order: (1) get to know the data, (2) overall picture and data quality, (3) join the tables, (4) detect anomalies with six rules, (5) prioritise, (6) measure impact (leakage indicator, risk register), (7) conclusions.
+The notebook stages, in order: (1) get to know the data, (2) overall picture and data quality, (3) join the tables, (4) window functions and the six rules (R1, R2, R3 are shown step by step; R4-R6 are in `sql/02_rules_views.sql`), (5) alert score and prioritisation, (6) leakage indicator and risk register, (7) conclusions.
 
 
 ## Run it

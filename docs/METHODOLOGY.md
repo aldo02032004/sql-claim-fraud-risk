@@ -37,7 +37,7 @@ All thresholds and weights are illustrative. In a real setting they come from th
 
 ## Limitations
 
-- Precision and recall against `ground_truth` are 100% for R1, R2, R3, R5 and R6 by construction. They do not predict performance on real claims.
+- Anomalies are planted (`ground_truth` records them), so the rules finding them shows they work as designed, not how they would perform on real claims.
 - R4 recalls 29 of 54 planted claims: it fires from the 6th claim in a window, so earlier claims of the same pattern pass.
 - Flags are leads for manual review, not proof of fraud.
 - Ten months of data, no seasonality, no provider-side fraud model.
