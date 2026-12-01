@@ -36,7 +36,7 @@ Synthetic data, January to October 2026.
 
 | Area | Techniques |
 |---|---|
-| Basics | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT`, `DISTINCT`, `LIKE`, `IN`, `BETWEEN`, `NULL` |
+| Basics | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT` |
 | Aggregation | `COUNT`, `SUM`, `AVG`, `GROUP BY`, `HAVING`, `CASE WHEN`, date and text functions |
 | Combining tables | `JOIN` (up to 4 tables), `LEFT JOIN`, subqueries, CTEs, `UNION ALL`, views |
 | Window functions | `ROW_NUMBER`, `RANK`, `LAG`, rolling `RANGE` windows |
@@ -87,4 +87,4 @@ Or only the database: `python scripts/build_db.py`, then open `claims.db` in any
 
 ## Limitations
 
-The data is synthetic and the anomalies are planted, so 100% precision and recall on five of the six rules is by construction, not a forecast for real claims. Thresholds and weights are illustrative, and flags are leads for review, not proof of fraud. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+The data is synthetic and the anomalies are planted, so the rules finding them shows they work as designed, not how they would perform on real claims. Thresholds and weights are illustrative, and flags are leads for review, not proof of fraud. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
