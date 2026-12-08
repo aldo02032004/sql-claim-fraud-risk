@@ -7,7 +7,7 @@
 
 An employee medical claim program can leak money through duplicate claims, fake inpatient stays, inflated amounts and claims from people who already resigned. This project answers three questions with SQL only: **how much claim value looks suspicious, which fraud pattern costs the most, and is the leakage within tolerance?**
 
-It runs on a synthetic SQLite database (400 employees, 3,520 claims, 119,000 attendance rows) and doubles as a **SQL tutorial**. The notebook follows the investigation as a funnel, from the whole raw dataset down to a short list of prioritised claims, and teaches each SQL technique at the moment the analysis needs it (`SELECT`, then aggregation, joins, window functions).
+It runs on a synthetic SQLite database (400 employees, 3,520 claims, 119,000 attendance rows) The notebook follows the investigation as a funnel, from the whole dataset down to a short list of prioritised claims, using only SQL for the analysis.
 
 ![From all claims to prioritised claims](images/01_penyaringan_klaim.png)
 
@@ -32,14 +32,13 @@ Synthetic data, January to October 2026.
 4. Sync resignation data (HRIS) with daily claims (R6, cheap to fix).
 5. Cap claim frequency per employee and provider; test a threshold below 6 (R4).
 
-## SQL techniques used
+## SQL techniques used (in `sql/` and the notebook)
 
 | Area | Techniques |
 |---|---|
-| Basics | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT` |
 | Aggregation | `COUNT`, `SUM`, `AVG`, `GROUP BY`, `CASE WHEN`, date and text functions |
 | Combining tables | `JOIN`, `LEFT JOIN`, subqueries, CTEs, `UNION ALL`, views |
-| Window functions | `ROW_NUMBER`, `RANK`, `LAG`, rolling `RANGE` windows |
+| Window functions | `ROW_NUMBER`, rolling `RANGE` windows |
 
 ## Detection rules
 
@@ -69,7 +68,7 @@ docs/METHODOLOGY.md          data dictionary, rules, scoring, limitations
 images/                      charts used above
 ```
 
-The notebook stages, in order: (1) get to know the data, (2) overall picture and data quality, (3) join the tables, (4) window functions and the six rules (R1, R2, R3 are shown step by step; R4-R6 are in `sql/02_rules_views.sql`), (5) alert score and prioritisation, (6) leakage indicator and risk register, (7) conclusions.
+The notebook sections, in order: (1) data quality, (2) the six rules (full SQL in `sql/02_rules_views.sql`), (3) alert score and prioritisation, (4) leakage indicator and risk register, then conclusions. Each section ends in a colour chart saved to `images/`.
 
 
 ## Run it
@@ -83,7 +82,7 @@ pip install -r requirements.txt jupyter
 jupyter notebook sql_claim_fraud_risk.ipynb
 ```
 
-Or only the database: `python scripts/build_db.py`, then open `claims.db` in any SQLite client.
+Or only the database: `python scripts/build_db.py`, then open `claims.db` in any SQLite client. The notebook builds `claims.db` only when it is missing; to rebuild it, close any kernel that has it open and delete the file first (Windows locks it otherwise).
 
 ## Limitations
 
