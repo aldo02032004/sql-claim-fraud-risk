@@ -7,7 +7,7 @@
 
 An employee medical claim program can leak money through duplicate claims, fake inpatient stays, inflated amounts and claims from people who already resigned. This project answers three questions with SQL only: **how much claim value looks suspicious, which fraud pattern costs the most, and is the leakage within tolerance?**
 
-It runs on a synthetic SQLite database (400 employees, 3,520 claims, 119,000 attendance rows) The notebook follows the investigation as a funnel, from the whole dataset down to a short list of prioritised claims, using only SQL for the analysis.
+It runs on a synthetic SQLite database (400 employees, 3,520 claims, about 119,000 attendance rows). The notebook follows the investigation as a funnel, from the whole dataset down to a short list of prioritised claims, using only SQL for the analysis.
 
 ![From all claims to prioritised claims](images/01_penyaringan_klaim.png)
 
@@ -60,7 +60,7 @@ Full definitions, scoring scales and limitations are in [docs/METHODOLOGY.md](do
 ## Repository
 
 ```
-sql_claim_fraud_risk.ipynb   SQL basics, rules R1-R3 walked through, alert score, KRI, risk register
+sql_claim_fraud_risk.ipynb   rule counts, alert score, leakage KRI, risk register and charts
 sql/01_schema.sql            tables, indexes, parameter data
 sql/02_rules_views.sql       six rules, alert score, key risk indicator and risk register as views
 scripts/build_db.py          builds claims.db with synthetic data (seed 42)
